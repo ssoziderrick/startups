@@ -1,0 +1,74 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sitecare",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "sitecare",
+        "--",
+        "--port",
+        "3100"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "supportpilot",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "supportpilot"
+      ],
+      "port": 3101
+    },
+    {
+      "name": "bookflow",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "bookflow"
+      ],
+      "port": 3102
+    },
+    {
+      "name": "stockpilot",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "stockpilot"
+      ],
+      "port": 3103
+    },
+    {
+      "name": "invoiceflow",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "invoiceflow"
+      ],
+      "port": 3104
+    },
+    {
+      "name": "flowdesk",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "flowdesk"
+      ],
+      "port": 3105
+    }
+  ]
+}

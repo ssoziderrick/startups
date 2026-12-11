@@ -1,0 +1,41 @@
+/* Shared design tokens. Each app overrides --color-brand* in its own globals.css. */
+@theme {
+  --color-paper: #f7f6f2;
+  --color-card: #ffffff;
+  --color-ink: #16181d;
+  --color-ink-2: #4a4f59;
+  --color-ink-3: #656971;
+  --color-line: #e4e2dc;
+  --color-line-2: #d3d0c8;
+  --color-brand: #0f6b4f;
+  --color-brand-ink: #0b4f3a;
+  --color-brand-soft: #e3f1ec;
+  --color-up: #107856;
+  --color-up-soft: #e2f4ec;
+  --color-down: #c03221;
+  --color-down-soft: #fbe9e6;
+  --color-warn: #9d5b06;
+  --color-warn-soft: #fcf1dc;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+}
+
+.num {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}

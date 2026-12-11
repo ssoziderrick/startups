@@ -1,0 +1,20 @@
+{
+  "name": "@startups/platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./security-headers": "./src/security-headers.mjs",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "postgres": "^3.4.0",
+    "server-only": "*",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "next": "*",
+    "react": "*"
+  }
+}

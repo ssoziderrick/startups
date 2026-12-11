@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "../../../../packages/ui/src/theme.css";
+@source "../../../../packages/ui/src";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-brand: #b4540a;
+  --color-brand-ink: #8a3f06;
+  --color-brand-soft: #fbeedd;
+}

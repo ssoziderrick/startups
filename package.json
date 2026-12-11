@@ -1,0 +1,14 @@
+{
+  "name": "startups",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:sitecare": "npm run dev -w sitecare",
+    "dev:supportpilot": "npm run dev -w supportpilot",
+    "dev:bookflow": "npm run dev -w bookflow",
+    "dev:stockpilot": "npm run dev -w stockpilot",
+    "dev:invoiceflow": "npm run dev -w invoiceflow",
+    "dev:flowdesk": "npm run dev -w flowdesk",
+    "build:all": "npm run build -w sitecare -w supportpilot -w bookflow -w stockpilot -w invoiceflow -w flowdesk"
+  }
+}
