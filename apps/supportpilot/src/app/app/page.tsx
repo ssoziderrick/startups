@@ -30,7 +30,7 @@ export default async function AssistantsPage() {
 
       {!aiConfigured() && (
         <p className="mb-6 text-sm rounded-md bg-warn-soft text-warn px-4 py-3">
-          AI answers are not configured on this server (no ANTHROPIC_API_KEY). Chats will show the best-matching article instead of a written answer.
+          AI answers are not configured on this server (no GEMINI_API_KEY or ANTHROPIC_API_KEY). Chats will show the best-matching article instead of a written answer.
         </p>
       )}
 

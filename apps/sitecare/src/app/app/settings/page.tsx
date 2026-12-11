@@ -31,7 +31,7 @@ export default async function SettingsPage() {
             <p>Alerts are sent to owners and admins ({ctx.user.email}).</p>
           ) : (
             <p className="text-warn">
-              Email delivery is not configured on this server (RESEND_API_KEY and EMAIL_FROM are missing). Alerts are recorded but not sent.
+              Email delivery is not configured on this server (no SMTP or Resend credentials are set). Alerts are recorded but not sent.
             </p>
           )}
         </div>

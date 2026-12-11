@@ -49,7 +49,7 @@ const PRODUCTS: Record<string, ProductFacts> = {
       who: "visitors to your website who use the chat",
       data: "the messages they type, a random identifier stored in their browser so a conversation can continue, and the name, email and question they leave if they ask for a human",
     },
-    extraProcessors: [["Anthropic, PBC (United States)", "generates the assistant's answers from visitors' messages and your help articles"]],
+    extraProcessors: [["Google LLC (Gemini API, United States) or Anthropic, PBC (United States), depending on how the server is set up", "generates the assistant's answers from visitors' messages and your help articles. On Google's free tier, Google may use submitted content to improve its products, so do not put confidential information in your help articles or ask visitors to share it"]],
     extraTerms: [
       "Answers are produced by an AI model. It is instructed to answer only from your articles, but it can still be wrong. You are responsible for reviewing conversations and for what your assistant tells your customers.",
       "Do not use the assistant for medical, legal, financial or emergency advice.",
@@ -121,8 +121,8 @@ const List = ({ items }: { items: ReactNode[] }) => (
 
 const PROCESSORS: [string, string][] = [
   ["Vercel Inc. (United States)", "hosts the application"],
-  ["Supabase Inc. (database hosted in the region chosen at set-up)", "stores the database"],
-  ["Resend (United States)", "sends emails"],
+  ["Neon, Inc. (database hosted in Frankfurt, Germany)", "stores the database"],
+  ["Google LLC (Gmail, United States) or Resend (United States), depending on how the server is set up", "delivers the emails the service sends"],
 ];
 
 function Privacy({ p }: { p: ProductFacts }) {

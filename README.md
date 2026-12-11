@@ -45,6 +45,6 @@ Follow [docs/DEPLOY.md](docs/DEPLOY.md). It uses one free Neon Postgres database
 - Multi-tenant organisations with owner/admin/member roles. Every product table carries `org_id`, and every query filters by it.
 - Versioned migrations recorded in `schema_migrations`, applied once under an advisory lock. Never edit a shipped migration; add a new one.
 - Parameterised SQL only, zod validation on every input, audit log for sensitive actions.
-- Email outbox: every email is recorded. Without `RESEND_API_KEY` it is recorded but **not sent**, and the apps say so.
+- Email outbox: every email is recorded. It is sent by SMTP (`SMTP_USER`/`SMTP_PASS`, for example Gmail) or Resend; with neither set it is recorded but **not sent**, and the apps say so.
 - These apps take no payments of their own. Payments recorded inside BookFlow, InvoiceFlow and StockPilot are notes the user keeps after checking that the money arrived; they are not proof of settlement.
 - Fair-use caps per workspace (workflows, assistants, sites) set in each app's `src/lib/plans.ts`; change them on your own copy.

@@ -17,7 +17,7 @@ Date: 11 December 2026. Apps: SiteCare, SupportPilot, BookFlow, StockPilot, Invo
 
 | Request | Result |
 |---|---|
-| Privacy policy | Added to all six apps at `/privacy`. Written per app: what data is held, why, who processes it (Vercel, Supabase, Resend; Anthropic for SupportPilot), how long, user rights, complaint route. |
+| Privacy policy | Added to all six apps at `/privacy`. Written per app: what data is held, why, who processes it (Vercel, Neon, Gmail or Resend; Google Gemini or Anthropic for SupportPilot), how long, user rights, complaint route. |
 | Terms and conditions | Added at `/terms`. Acceptance is required by a checkbox at sign-up and when accepting a team invite as a new user. The server rejects sign-up without it, and stores the date and version accepted. |
 | Cookie policy and consent | Added at `/cookies`. **No cookie banner is needed**: the apps set only strictly necessary cookies (login session, selected workspace). There is no analytics, advertising, tracking pixel or third-party script. If you ever add analytics or ads, a consent banner becomes necessary first. |
 | Form consent | A required, unticked consent checkbox now exists on every public form: BookFlow booking, FlowDesk public form, SupportPilot chat lead form. The server also refuses submissions without it (tested). SupportPilot chat shows a notice that the visitor is talking to an AI, with a privacy link. |

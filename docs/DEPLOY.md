@@ -9,10 +9,10 @@ A checklist for putting everything online in one session. **None of these steps 
 | GitHub | Code | Free |
 | Neon | One separate free Postgres database per app (six projects, Frankfurt). Supabase's free tier allows only 2 projects, so it can't hold six. | Free tier |
 | Vercel | Hosting: one Vercel project per app, all from the same repository | Free (Hobby) to start |
-| Resend | Sending email (alerts, invoices, reminders, password resets, invites) | Free tier |
+| Gmail app password (or Resend) | Sending email (alerts, invoices, reminders, password resets, invites). Gmail SMTP is free, about 500 emails a day, no domain needed. Resend needs a verified domain. | Free |
 | A domain | Needed by Resend to send email, and for nice app addresses | About $10–15/year |
 | cron-job.org | SiteCare's 5-minute checks (Vercel Hobby cron runs only once a day) | Free |
-| Anthropic Console | SupportPilot's AI answers (`ANTHROPIC_API_KEY`) | Pay as you go |
+| Google AI Studio (or Anthropic Console) | SupportPilot's AI answers: `GEMINI_API_KEY` is free within Google's limits; `ANTHROPIC_API_KEY` is pay as you go | Free / pay as you go |
 
 The apps take no payments, so no payment provider is needed.
 
@@ -35,15 +35,16 @@ For each app: Vercel → Add New → Project → import `<your-account>/<repo>` 
 
 | App | Root directory | Environment variables |
 |---|---|---|
-| SiteCare | `apps/sitecare` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` |
-| SupportPilot | `apps/supportpilot` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `EMAIL_FROM` |
-| BookFlow | `apps/bookflow` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` |
-| StockPilot | `apps/stockpilot` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `RESEND_API_KEY`, `EMAIL_FROM` |
-| InvoiceFlow | `apps/invoiceflow` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` |
-| FlowDesk | `apps/flowdesk` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `RESEND_API_KEY`, `EMAIL_FROM` |
+| SiteCare | `apps/sitecare` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `CRON_SECRET`, `SMTP_USER`, `SMTP_PASS` (or `RESEND_API_KEY`, `EMAIL_FROM`) |
+| SupportPilot | `apps/supportpilot` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`), `SMTP_USER`, `SMTP_PASS` (or `RESEND_API_KEY`, `EMAIL_FROM`) |
+| BookFlow | `apps/bookflow` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `CRON_SECRET`, `SMTP_USER`, `SMTP_PASS` (or `RESEND_API_KEY`, `EMAIL_FROM`) |
+| StockPilot | `apps/stockpilot` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `SMTP_USER`, `SMTP_PASS` (or `RESEND_API_KEY`, `EMAIL_FROM`) |
+| InvoiceFlow | `apps/invoiceflow` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `CRON_SECRET`, `SMTP_USER`, `SMTP_PASS` (or `RESEND_API_KEY`, `EMAIL_FROM`) |
+| FlowDesk | `apps/flowdesk` | `DATABASE_URL`, `APP_URL`, `IP_HASH_SALT`, `SMTP_USER`, `SMTP_PASS` (or `RESEND_API_KEY`, `EMAIL_FROM`) |
 
 - `APP_URL` is the app's public address, for example `https://invoiceflow.yourdomain.com`, without a trailing slash. **It is required in production**: password-reset and invite links refuse to build without it, so an attacker can't point them at another site.
-- `EMAIL_FROM` looks like `InvoiceFlow <hello@yourdomain.com>` and must use a domain verified in Resend.
+- Email by Gmail: set `SMTP_USER` to the Gmail address and `SMTP_PASS` to a Google **app password** (needs 2-step verification on; never the normal password). Gmail sends from that address. Optional `EMAIL_FROM` sets a display name, for example `InvoiceFlow <you@gmail.com>`. With Resend instead, `EMAIL_FROM` must use a domain verified in Resend.
+- SupportPilot on Gemini's free tier: Google may use submitted content to improve its products, so keep confidential information out of help articles and chats. The privacy policy says so.
 - After the first deploy, set `APP_URL`, then redeploy once.
 - **Legal details (all six apps):** `LEGAL_BUSINESS_NAME`, `LEGAL_BUSINESS_ADDRESS`, `LEGAL_CONTACT_EMAIL`, optionally `LEGAL_REGISTRATION_NUMBER`, and `LEGAL_COUNTRY` (default Uganda). They appear on the privacy policy, terms and footers. **Do not go live while any page still shows an orange "[… not set]" marker.**
 - The apps refuse to run in production without `DATABASE_URL` and `IP_HASH_SALT`; a 500 error right after deploy usually means one of them is missing.
@@ -105,4 +106,4 @@ Record what passed and what failed. Only after this should any outreach link to 
 
 Smoke-tested on each: home, privacy, terms, cookies, login and signup return 200; HSTS and X-Frame-Options are present; `/app` with a dummy session cookie redirects (307), which shows the database connection works; cron endpoints reject requests without the secret (401).
 
-Not set up on the hosted copies yet: real email delivery and SupportPilot AI answers.
+Email delivery and SupportPilot AI answers work only once the keys above are set in each Vercel project.

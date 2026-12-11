@@ -6,7 +6,7 @@ import { db } from "./db";
  * Answers a visitor's question using only the assistant's knowledge base.
  *
  * Retrieval: PostgreSQL full-text search over kb_articles (no vector DB needed at this scale).
- * Generation: Claude, instructed to answer only from the retrieved articles and to say so
+ * Generation: Gemini (free tier) when GEMINI_API_KEY is set, otherwise Claude. Instructed to answer only from the retrieved articles and to say so
  * when they don't cover the question, so the widget can offer a human handover.
  */
 
@@ -24,8 +24,12 @@ export type Assistant = {
 
 type Article = { id: string; title: string; content: string };
 
+const geminiConfigured = () => Boolean(process.env.GEMINI_API_KEY);
+// "gemini-flash-latest" is Google's alias for the current Flash model; pin one with GEMINI_MODEL if you prefer.
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+
 export function aiConfigured() {
-  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.SUPPORTPILOT_ALLOW_PROFILE === "1");
+  return Boolean(geminiConfigured() || process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.SUPPORTPILOT_ALLOW_PROFILE === "1");
 }
 
 /** Builds an OR full-text query from the visitor's words (only letters/digits, so no query injection). */
@@ -99,6 +103,8 @@ export async function answer(
     "</knowledge_base>",
   ].join("\n");
 
+  if (geminiConfigured()) return answerWithGemini(system, history, question, sources);
+
   const messages: Anthropic.Beta.BetaMessageParam[] = [
     ...history.slice(-8).map((h) => ({ role: h.role === "visitor" ? ("user" as const) : ("assistant" as const), content: h.content })),
     { role: "user", content: question },
@@ -136,6 +142,51 @@ export async function answer(
     else if (err instanceof Anthropic.AuthenticationError) console.error("[answer] Anthropic credentials rejected");
     else if (err instanceof Anthropic.APIError) console.error(`[answer] API error ${err.status}`, err.message);
     else console.error("[answer]", err);
+    return { text: "Sorry, I'm having trouble answering right now. You can leave your email and the team will reply.", answered: false, sources };
+  }
+}
+
+const NO_ANSWER_REPLY = "I couldn't find that in our help articles. Would you like to leave your email so someone from the team can answer you directly?";
+
+async function answerWithGemini(
+  system: string,
+  history: { role: "visitor" | "assistant"; content: string }[],
+  question: string,
+  sources: AnswerResult["sources"],
+): Promise<AnswerResult> {
+  const contents = [
+    ...history.slice(-8).map((h) => ({ role: h.role === "visitor" ? "user" : "model", parts: [{ text: h.content }] })),
+    { role: "user", parts: [{ text: question }] },
+  ];
+  while (contents.length && contents[0].role !== "user") contents.shift();
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY as string },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents,
+        generationConfig: { maxOutputTokens: 512, temperature: 0.2 },
+      }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok) {
+      console.error(`[answer] Gemini ${res.status}`, (await res.text()).slice(0, 200));
+      return { text: "Sorry, I'm having trouble answering right now. You can leave your email and the team will reply.", answered: false, sources };
+    }
+    const data = (await res.json()) as {
+      promptFeedback?: { blockReason?: string };
+      candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
+    };
+    const cand = data.candidates?.[0];
+    if (data.promptFeedback?.blockReason || cand?.finishReason === "SAFETY") {
+      return { text: "I can't help with that here. Would you like a member of the team to follow up?", answered: false, sources };
+    }
+    const text = (cand?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+    if (!text || text.includes(NO_ANSWER_TOKEN)) return { text: NO_ANSWER_REPLY, answered: false, sources };
+    return { text, answered: true, sources };
+  } catch (err) {
+    console.error("[answer] Gemini", err);
     return { text: "Sorry, I'm having trouble answering right now. You can leave your email and the team will reply.", answered: false, sources };
   }
 }
