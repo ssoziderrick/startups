@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Logo } from "@startups/ui/ui";
 import { LegalFooter } from "@startups/ui/legal";
+import { Warm } from "@startups/ui/warm";
 import { ICON, NAME } from "@/lib/brand";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex-1 grid lg:grid-cols-2">
+      <Warm />
       <div className="flex flex-col px-6 py-8 sm:px-12">
         <header><Link href="/" aria-label={`${NAME} home`}><Logo name={NAME} icon={ICON} /></Link></header>
         <div className="flex-1 flex items-center">

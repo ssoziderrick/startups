@@ -32,12 +32,20 @@ async function createPostgres(url: string): Promise<Db> {
     prepare: false, // required for Supabase's transaction pooler
     // Encrypt the connection to the database in production (Supabase requires it).
     ssl: process.env.NODE_ENV === "production" || /[?&]sslmode=require/.test(url) ? "require" : undefined,
+    // A sleeping free-tier database can take a few seconds to wake. Fail fast, then retry once (see wrap).
+    connect_timeout: 10,
     onnotice: () => {},
   });
   type Unsafe = { unsafe: (text: string, params?: never[]) => PromiseLike<unknown> };
   const wrap = (s: Unsafe) => ({
     async query<T>(text: string, params: unknown[] = []) {
-      return (await s.unsafe(text, params as never[])) as T[];
+      try {
+        return (await s.unsafe(text, params as never[])) as T[];
+      } catch (e) {
+        // CONNECT_TIMEOUT means nothing was sent yet, so retrying is safe even for writes.
+        if ((e as { code?: string }).code !== "CONNECT_TIMEOUT") throw e;
+        return (await s.unsafe(text, params as never[])) as T[];
+      }
     },
     async exec(script: string) {
       await s.unsafe(script);
@@ -78,9 +86,16 @@ async function createPglite(): Promise<Db> {
  * Applies pending migrations. Each runs in its own transaction under an advisory lock,
  * so several server instances starting at once never apply one twice.
  */
-async function migrate(db: Db, migrations: Migration[]) {
-  await db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
-  const done = new Set((await db.query<{ id: string }>(`SELECT id FROM schema_migrations`)).map((r) => r.id));
+async function migrate(db: Db, migrations: Migration[]): Promise<boolean> {
+  // One query in the normal case (table exists), so a cold start costs as few round trips as possible.
+  let done: Set<string>;
+  try {
+    done = new Set((await db.query<{ id: string }>(`SELECT id FROM schema_migrations`)).map((r) => r.id));
+  } catch {
+    await db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
+    done = new Set((await db.query<{ id: string }>(`SELECT id FROM schema_migrations`)).map((r) => r.id));
+  }
+  let applied = false;
   for (const m of migrations) {
     if (done.has(m.id)) continue;
     await db.transaction(async (tx) => {
@@ -88,8 +103,10 @@ async function migrate(db: Db, migrations: Migration[]) {
       if ((await tx.query(`SELECT 1 FROM schema_migrations WHERE id = $1`, [m.id])).length) return;
       await tx.exec(m.sql);
       await tx.query(`INSERT INTO schema_migrations (id) VALUES ($1)`, [m.id]);
+      applied = true;
     });
   }
+  return applied;
 }
 
 /**
@@ -112,8 +129,8 @@ export function getDb(migrations: Migration[] = []): Promise<Db> {
       // The embedded database is for local development only: on a server it would lose data on every restart.
       if (!url && process.env.NODE_ENV === "production") throw new Error("DATABASE_URL is required in production.");
       const db = url ? await createPostgres(url) : await createPglite();
-      await migrate(db, migrations);
-      await lockDownTables(db);
+      // Only migrations create tables, so row-level security needs re-checking only after one ran.
+      if (await migrate(db, migrations)) await lockDownTables(db);
       return db;
     })().catch((err) => {
       g.__startupsDb = undefined;

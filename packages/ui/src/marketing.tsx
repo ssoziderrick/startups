@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink, Logo } from "./ui";
 import { LegalFooter } from "./legal";
+import { Warm } from "./warm";
 
 export type MarketingProps = {
   name: string;
@@ -20,6 +21,7 @@ export type MarketingProps = {
 export function MarketingPage(p: MarketingProps) {
   return (
     <div className="flex-1">
+      <Warm />
       <header className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Logo name={p.name} icon={p.icon} />
         <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2 text-sm">

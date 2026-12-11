@@ -1,5 +1,6 @@
 import { LegalFooter } from "@startups/ui/legal";
 import Link from "next/link";
+import { Warm } from "@startups/ui/warm";
 import { ButtonLink, Logo, StatusDot } from "@startups/ui/ui";
 
 const SAMPLE = [
@@ -30,6 +31,7 @@ const ICON = "M5 13h3l2-5 3 9 2-4h4";
 export default function Home() {
   return (
     <div className="flex-1">
+      <Warm />
       <header className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Logo name="SiteCare" icon={ICON} />
         <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2 text-sm">
