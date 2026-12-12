@@ -111,6 +111,32 @@ export async function toggleProduct(fd: FormData) {
   revalidatePath(`/app/products/${s(fd, "id")}`);
 }
 
+/**
+ * Permanently deletes a product and its stock history. Refused when the product appears on a sale,
+ * because deleting it would remove lines from past sales and change your profit figures: archive it instead.
+ */
+export async function deleteProduct(_: FormState, fd: FormData): Promise<FormState> {
+  const ctx = await requireCtx();
+  if (!isAdmin(ctx)) return { error: "Only owners and admins can delete products." };
+  const parsed = z.uuid().safeParse(s(fd, "id"));
+  if (!parsed.success) return { error: "That product no longer exists." };
+  const id = parsed.data;
+  const d = await db();
+  const result = await d.transaction(async (tx) => {
+    const [p] = await tx.query<{ name: string }>(`SELECT name FROM products WHERE id=$1 AND org_id=$2 FOR UPDATE`, [id, ctx.org.id]);
+    if (!p) return "missing" as const;
+    const [sold] = await tx.query<{ n: number }>(`SELECT count(*)::int AS n FROM movements WHERE product_id=$1 AND org_id=$2 AND kind='sale'`, [id, ctx.org.id]);
+    if (sold.n > 0) return "sold" as const;
+    await tx.query(`DELETE FROM products WHERE id=$1 AND org_id=$2`, [id, ctx.org.id]);
+    return p.name;
+  });
+  if (result === "missing") return { error: "That product no longer exists." };
+  if (result === "sold") return { error: "This product is on past sales, so deleting it would change your sales history and profit. Archive it instead to hide it from new sales." };
+  await audit(d, { orgId: ctx.org.id, userId: ctx.user.id, action: "product.deleted", detail: { name: result } });
+  revalidatePath("/app/products");
+  redirect("/app/products");
+}
+
 /* ---------- Stock movements ---------- */
 
 const movementSchema = z.object({

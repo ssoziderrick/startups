@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireCtx } from "@/lib/session";
+import { isAdmin, requireCtx } from "@/lib/session";
 import { db } from "@/lib/db";
 import { currencyOf, tzOf } from "@/lib/shop";
 import { money, qty, when } from "@/lib/format";
@@ -9,6 +9,7 @@ import type { Product } from "@/lib/inventory";
 import { Card, CardHeader } from "@startups/ui/ui";
 import { ProductForm } from "../product-form";
 import { MovementForm } from "./movement-form";
+import { DeleteProduct } from "./delete-product";
 
 const KIND: Record<string, string> = { in: "Received", out: "Removed", adjust: "Stock count", sale: "Sold" };
 
@@ -56,6 +57,7 @@ export default async function ProductPage({ params }: PageProps<"/app/products/[
         <input type="hidden" name="id" value={p.id} />
         <button className="text-sm text-ink-3 underline hover:text-ink">{p.active ? "Archive product (hide from sales)" : "Restore product"}</button>
       </form>
+      {isAdmin(ctx) && <DeleteProduct id={p.id} name={p.name} />}
     </>
   );
 }
